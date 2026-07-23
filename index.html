@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>분산과 표준편차 구하기 활동</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 30px auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: clamp(28px, 4vw, 42px);
+    }
+
+    .subtitle {
+      margin: 0 0 26px;
+      text-align: center;
+      color: #475569;
+      line-height: 1.65;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #dbe3ee;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(31, 41, 55, 0.07);
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 23px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(58px, 1fr));
+      gap: 8px;
+    }
+
+    .data-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .data-cell label {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .data-cell input {
+      width: 100%;
+      min-height: 50px;
+      border: 2px solid #cbd5e1;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 18px;
+      outline: none;
+    }
+
+    .data-cell input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .13);
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 22px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .example {
+      background: #0f766e;
+      color: white;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:hover {
+      filter: brightness(.96);
+    }
+
+    .notice {
+      min-height: 24px;
+      margin-top: 14px;
+      text-align: center;
+      font-weight: 700;
+      color: #dc2626;
+    }
+
+    .teacher-note {
+      color: #475569;
+      font-size: 14px;
+      margin-top: 14px;
+      line-height: 1.6;
+    }
+
+    #results {
+      display: none;
+    }
+
+    .step-box {
+      border-left: 6px solid #2563eb;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 15px;
+      line-height: 1.75;
+    }
+
+    .formula {
+      font-size: 17px;
+      overflow-wrap: anywhere;
+    }
+
+    .sequence {
+      overflow-wrap: anywhere;
+      font-family: Consolas, "Courier New", monospace;
+      background: #ffffff;
+      border: 1px solid #dbe3ee;
+      border-radius: 8px;
+      padding: 11px;
+      margin: 8px 0;
+    }
+
+    .result-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .result-table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+
+    .result-table th,
+    .result-table td {
+      border: 1px solid #cbd5e1;
+      padding: 9px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .result-table th {
+      background: #e2e8f0;
+    }
+
+    .positive {
+      color: #1d4ed8;
+      font-weight: 800;
+    }
+
+    .negative {
+      color: #dc2626;
+      font-weight: 800;
+    }
+
+    .zero {
+      color: #475569;
+      font-weight: 800;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .answer-card {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .answer-label {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+    }
+
+    .answer-value {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 900;
+      color: #172554;
+    }
+
+    .meaning-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 800px) {
+      .data-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .answer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .wrap {
+        width: min(100% - 18px, 1120px);
+        margin: 16px auto;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .data-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      .wrap {
+        width: 100%;
+        margin: 0;
+      }
+
+      .card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      .button-row,
+      .notice,
+      .teacher-note {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>분산과 표준편차 구하기</h1>
+    <p class="subtitle">
+      자료를 최대 20개까지 입력한 뒤 평균, 편차, 분산, 표준편차를 순서대로 확인해 보세요.<br>
+      사용하지 않는 칸은 비워 두어도 됩니다.
+    </p>
+
+    <section class="card">
+      <h2>1. 자료 입력</h2>
+      <div class="data-grid" id="dataGrid"></div>
+
+      <div class="button-row">
+        <button class="primary" id="calculateBtn">분산과 표준편차 구하기</button>
+        <button class="example" id="exampleBtn">예시 자료 넣기</button>
+        <button class="secondary" id="resetBtn">초기화</button>
+      </div>
+
+      <div class="notice" id="notice" aria-live="polite"></div>
+
+      <p class="teacher-note">
+        ※ 정수와 소수를 입력할 수 있습니다. 이 프로그램은 중학교 과정에 맞게
+        전체 자료의 개수로 나누는 분산을 사용합니다.
+      </p>
+    </section>
+
+    <section class="card" id="results">
+      <h2>2. 계산 결과와 풀이 과정</h2>
+
+      <div class="step-box">
+        <h3>① 평균 구하기</h3>
+        <div class="formula" id="meanProcess"></div>
+      </div>
+
+      <div class="step-box">
+        <h3>② 편차와 편차의 제곱 구하기</h3>
+        <p>
+          편차는 <strong>자료 − 평균</strong>입니다.
+          평균보다 큰 자료의 편차는 파란색, 평균보다 작은 자료의 편차는 빨간색으로 표시됩니다.
+        </p>
+        <div class="result-table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>순서</th>
+                <th>자료</th>
+                <th>평균</th>
+                <th>편차<br>(자료 − 평균)</th>
+                <th>편차의 제곱</th>
+              </tr>
+            </thead>
+            <tbody id="deviationTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <h3>③ 분산 구하기</h3>
+        <div class="formula" id="varianceProcess"></div>
+      </div>
+
+      <div class="step-box">
+        <h3>④ 표준편차 구하기</h3>
+        <div class="formula" id="standardDeviationProcess"></div>
+      </div>
+
+      <div class="answer-grid">
+        <div class="answer-card">
+          <div class="answer-label">분산</div>
+          <div class="answer-value" id="varianceAnswer"></div>
+        </div>
+
+        <div class="answer-card">
+          <div class="answer-label">표준편차</div>
+          <div class="answer-value" id="standardDeviationAnswer"></div>
+        </div>
+      </div>
+
+      <div class="meaning-box" id="meaningText"></div>
+    </section>
+  </main>
+
+  <script>
+    const dataGrid = document.getElementById("dataGrid");
+    const notice = document.getElementById("notice");
+    const results = document.getElementById("results");
+
+    for (let i = 1; i <= 20; i++) {
+      const cell = document.createElement("div");
+      cell.className = "data-cell";
+
+      const label = document.createElement("label");
+      label.setAttribute("for", `data${i}`);
+      label.textContent = `${i}번`;
+
+      const input = document.createElement("input");
+      input.id = `data${i}`;
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.autocomplete = "off";
+      input.setAttribute("aria-label", `${i}번째 자료`);
+
+      cell.append(label, input);
+      dataGrid.appendChild(cell);
+    }
+
+    const inputs = [...document.querySelectorAll(".data-cell input")];
+
+    function formatNumber(number) {
+      if (Math.abs(number) < 1e-12) number = 0;
+      if (Number.isInteger(number)) return String(number);
+      return String(parseFloat(number.toFixed(6)));
+    }
+
+    function formatSignedNumber(number) {
+      if (Math.abs(number) < 1e-12) return "0";
+      return number > 0
+        ? `+${formatNumber(number)}`
+        : formatNumber(number);
+    }
+
+    function getData() {
+      const values = [];
+      const invalidCells = [];
+
+      inputs.forEach((input, index) => {
+        const text = input.value.trim();
+
+        if (text === "") return;
+
+        const number = Number(text);
+
+        if (!Number.isFinite(number)) {
+          invalidCells.push(index + 1);
+        } else {
+          values.push(number);
+        }
+      });
+
+      return { values, invalidCells };
+    }
+
+    function getDeviationClass(deviation) {
+      if (Math.abs(deviation) < 1e-12) return "zero";
+      return deviation > 0 ? "positive" : "negative";
+    }
+
+    function calculate() {
+      notice.textContent = "";
+
+      const { values, invalidCells } = getData();
+
+      if (invalidCells.length > 0) {
+        results.style.display = "none";
+        notice.textContent =
+          `${invalidCells.join(", ")}번 칸에는 숫자만 입력해 주세요.`;
+        return;
+      }
+
+      if (values.length === 0) {
+        results.style.display = "none";
+        notice.textContent = "자료를 한 개 이상 입력해 주세요.";
+        return;
+      }
+
+      const count = values.length;
+      const sum = values.reduce((acc, value) => acc + value, 0);
+      const mean = sum / count;
+
+      const deviations = values.map(value => value - mean);
+      const squaredDeviations = deviations.map(value => value * value);
+      const squaredDeviationSum =
+        squaredDeviations.reduce((acc, value) => acc + value, 0);
+
+      const variance = squaredDeviationSum / count;
+      const standardDeviation = Math.sqrt(variance);
+
+      const additionExpression =
+        values.map(formatNumber).join(" + ");
+
+      document.getElementById("meanProcess").innerHTML = `
+        <p><strong>모든 자료의 합</strong></p>
+        <div class="sequence">
+          ${additionExpression} = ${formatNumber(sum)}
+        </div>
+
+        <p><strong>평균 = 자료의 합 ÷ 자료의 개수</strong></p>
+        <div class="sequence">
+          ${formatNumber(sum)} ÷ ${count}
+          = ${formatNumber(mean)}
+        </div>
+
+        <p>
+          따라서 평균은 <strong>${formatNumber(mean)}</strong>입니다.
+        </p>
+      `;
+
+      const tableBody = document.getElementById("deviationTableBody");
+      tableBody.innerHTML = "";
+
+      values.forEach((value, index) => {
+        const deviation = deviations[index];
+        const squaredDeviation = squaredDeviations[index];
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${formatNumber(value)}</td>
+          <td>${formatNumber(mean)}</td>
+          <td class="${getDeviationClass(deviation)}">
+            ${formatNumber(value)} − ${formatNumber(mean)}
+            = ${formatSignedNumber(deviation)}
+          </td>
+          <td>${formatNumber(squaredDeviation)}</td>
+        `;
+
+        tableBody.appendChild(row);
+      });
+
+      const squaredExpression =
+        squaredDeviations.map(formatNumber).join(" + ");
+
+      document.getElementById("varianceProcess").innerHTML = `
+        <p><strong>편차의 제곱의 합</strong></p>
+        <div class="sequence">
+          ${squaredExpression}
+          = ${formatNumber(squaredDeviationSum)}
+        </div>
+
+        <p><strong>분산 = 편차의 제곱의 합 ÷ 자료의 개수</strong></p>
+        <div class="sequence">
+          ${formatNumber(squaredDeviationSum)} ÷ ${count}
+          = ${formatNumber(variance)}
+        </div>
+
+        <p>
+          따라서 분산은 <strong>${formatNumber(variance)}</strong>입니다.
+        </p>
+      `;
+
+      document.getElementById("standardDeviationProcess").innerHTML = `
+        <p><strong>표준편차 = √분산</strong></p>
+        <div class="sequence">
+          √${formatNumber(variance)}
+          = ${formatNumber(standardDeviation)}
+        </div>
+
+        <p>
+          따라서 표준편차는
+          <strong>${formatNumber(standardDeviation)}</strong>입니다.
+        </p>
+      `;
+
+      document.getElementById("varianceAnswer").textContent =
+        formatNumber(variance);
+
+      document.getElementById("standardDeviationAnswer").textContent =
+        formatNumber(standardDeviation);
+
+      let meaning;
+
+      if (Math.abs(standardDeviation) < 1e-12) {
+        meaning =
+          "모든 자료가 평균과 같으므로 자료가 전혀 흩어져 있지 않습니다. " +
+          "따라서 분산과 표준편차는 모두 0입니다.";
+      } else if (standardDeviation < 2) {
+        meaning =
+          "표준편차가 비교적 작습니다. 자료들이 평균 주변에 비교적 가까이 모여 있습니다.";
+      } else if (standardDeviation < 5) {
+        meaning =
+          "자료들이 평균을 중심으로 어느 정도 흩어져 있습니다.";
+      } else {
+        meaning =
+          "표준편차가 비교적 큽니다. 자료들이 평균에서 넓게 흩어져 있습니다.";
+      }
+
+      document.getElementById("meaningText").innerHTML = `
+        <strong>표준편차의 의미</strong><br>
+        ${meaning}<br>
+        표준편차는 자료와 같은 단위를 사용하므로 자료의 흩어진 정도를 해석할 때 편리합니다.
+      `;
+
+      results.style.display = "block";
+      results.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    function insertExample() {
+      const exampleData = [
+        6, 8, 10, 12, 14,
+        6, 8, 10, 12, 14,
+        6, 8, 10, 12, 14,
+        6, 8, 10, 12, 14
+      ];
+
+      inputs.forEach((input, index) => {
+        input.value = exampleData[index] ?? "";
+      });
+
+      notice.style.color = "#0f766e";
+      notice.textContent =
+        "예시 자료가 입력되었습니다. ‘분산과 표준편차 구하기’를 눌러 보세요.";
+      results.style.display = "none";
+    }
+
+    function resetAll() {
+      inputs.forEach(input => {
+        input.value = "";
+      });
+
+      notice.style.color = "#dc2626";
+      notice.textContent = "";
+      results.style.display = "none";
+      inputs[0].focus();
+    }
+
+    document.getElementById("calculateBtn")
+      .addEventListener("click", calculate);
+
+    document.getElementById("exampleBtn")
+      .addEventListener("click", insertExample);
+
+    document.getElementById("resetBtn")
+      .addEventListener("click", resetAll);
+
+    inputs.forEach((input, index) => {
+      input.addEventListener("input", () => {
+        notice.style.color = "#dc2626";
+      });
+
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+
+          if (index < inputs.length - 1) {
+            inputs[index + 1].focus();
+          } else {
+            calculate();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
